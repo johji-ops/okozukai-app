@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>おこづかい帳（履歴）</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+
+        <div class="heading-bar">
+            <div class="heading-left">
+                <h1>おこづかい帳</h1>
+            </div>
+
+            <a class="btn-sm" href="{{ url_for('logout') }}">
+                ログアウト
+            </a>
+        </div>
+
+        <div class="total-card overall-balance">
+            <div class="label">現在の全体残高</div>
+            <div class="value">
+                {{ "{:,}".format(all_balance or 0) }} 円
+            </div>
+            <div style="font-size: 12px; color: #d6f1e5; margin-top: 8px;">
+                すべての期間の収支
+            </div>
+        </div>
+
+        <div class="subbar">
+            <form class="monthpicker" action="{{ url_for('home') }}" method="get">
+                <label for="m">表示する月</label>
+
+                <select id="m" name="m" onchange="this.form.submit()">
+
+                    {% if selected_month not in months %}
+                    <option value="{{ selected_month }}" selected>
+                        {{ selected_month }}
+                    </option>
+                    {% endif %}
+
+                    {% for ym in months %}
+                    <option value="{{ ym }}" {% if ym == selected_month %}selected{% endif %}>
+                        {{ ym[:4] }}年{{ ym[5:] | int }}月
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+        </div>
+
+        <div class="totals">
+
+            <div class="total-card inc">
+                <div class="label">収入合計</div>
+                <div class="value">
+                    {{ "{:,}".format(total_income or 0) }} 円
+                </div>
+            </div>
+
+            <div class="total-card exp">
+                <div class="label">支出合計</div>
+                <div class="value">
+                    {{ "{:,}".format(total_expense or 0) }} 円
+                </div>
+            </div>
+
+            <div class="total-card bal">
+                <div class="label">月間残高</div>
+                <div class="value">
+                    {{ "{:,}".format(balance or 0) }} 円
+                </div>
+            </div>
+
+        </div>
+
+        <a class="btn btn-block" href="{{ url_for('add') }}">
+            ＋ 収支を追加する
+        </a>
+
+        <h2>収支履歴</h2>
+
+        <details class="card" style="margin-bottom: 20px; padding: 16px;">
+            <summary style="cursor: pointer; font-weight: 600;">
+                履歴を検索・絞り込み
+            </summary>
+
+            <form action="{{ url_for('home') }}" method="get" class="search-form">
+
+                <input type="hidden" name="m" value="{{ selected_month }}">
+
+                <div class="field">
+                    <label for="q">キーワード</label>
+                    <input id="q" type="text" name="q"
+                           placeholder="例：食費、交通費"
+                           value="{{ request.args.get('q', '') }}">
+                </div>
+
+                <div class="field">
+                    <label>期間</label>
+
+                    <div class="range-inputs">
+                        <input type="date" name="start"
+                               aria-label="開始日"
+                               value="{{ request.args.get('start', '') }}">
+
+                        <input type="date" name="end"
+                               aria-label="終了日"
+                               value="{{ request.args.get('end', '') }}">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>金額の範囲</label>
+
+                    <div class="range-inputs">
+                        <input type="number" name="min_amount"
+                               placeholder="最小金額"
+                               value="{{ request.args.get('min_amount', '') }}">
+
+                        <input type="number" name="max_amount"
+                               placeholder="最大金額"
+                               value="{{ request.args.get('max_amount', '') }}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-block">
+                    検索する
+                </button>
+
+                <a href="{{ url_for('home', m=selected_month) }}"
+                   class="btn btn-outline btn-block"
+                   style="margin-top: 10px;">
+                    検索条件をリセット
+                </a>
+
+            </form>
+        </details>
+
+        {% if search_count is defined %}
+        <p style="color: var(--muted); font-size: 14px;">
+            検索結果：{{ search_count }} 件
+        </p>
+        {% endif %}
+
+        {% if items %}
+
+        <div class="records">
+
+            {% for it in items %}
+            {% set r = it.rec %}
+            {% set is_income = r.get('type') == '収入' %}
+
+            <div class="row">
+
+                <span class="type {{ 'income' if is_income else 'expense' }}">
+                    {{ r.get('type', '') }}
+                </span>
+
+                <div class="detail">
+
+                    <div style="font-size: 16px; font-weight: 600;">
+                        {{ r.get('detail', '') }}
+                    </div>
+
+                    <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+                        {{ r.get('date', '') }}
+                        {{ r.get('time', '') }}
+                    </div>
+
+                </div>
+
+                <span class="amount {{ 'income' if is_income else 'expense' }}">
+                    {{ '+' if is_income else '−' }}{{ "{:,}".format(r.get('amount', 0)) }} 円
+                </span>
+
+                <div class="actions">
+
+                    <a class="btn-sm"
+                       href="{{ url_for('edit_record', index=it.idx) }}">
+                        編集
+                    </a>
+
+                    <form action="{{ url_for('delete_record', index=it.idx) }}"
+                          method="post"
+                          onsubmit="return confirm('この履歴を削除しますか？');">
+
+                        <button type="submit" class="btn-sm btn-danger">
+                            削除
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="card empty-state">
+            <p>この月の収支データはありません。</p>
+
+            <a href="{{ url_for('add') }}" class="btn">
+                ＋ 収支を追加する
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+</body>
+</html>

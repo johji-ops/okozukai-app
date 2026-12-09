@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>新規登録 | おこづかい帳</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+
+            <div class="auth-logo">¥</div>
+
+            <h1>新規登録</h1>
+
+            <p>アカウントを作成して、おこづかい帳を始めましょう。</p>
+
+            <form method="POST">
+
+                <div class="field">
+                    <label for="username">ユーザー名</label>
+                    <input id="username" type="text" name="username"
+                           placeholder="ユーザー名を入力"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">パスワード</label>
+                    <input id="password" type="password" name="password"
+                           placeholder="パスワードを入力"
+                           autocomplete="new-password" required>
+                </div>
+
+                <button type="submit" class="btn">
+                    アカウントを作成
+                </button>
+
+            </form>
+
+            <hr>
+
+            <p>すでにアカウントをお持ちの方</p>
+
+            <a href="{{ url_for('login') }}" class="btn btn-outline btn-block">
+                ログイン
+            </a>
+
+        </div>
+    </div>
+</body>
+</html>

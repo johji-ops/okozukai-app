@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>履歴を編集</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+
+        <div class="heading">
+            <a href="{{ url_for('home') }}" class="back-link">← 履歴へ戻る</a>
+        </div>
+
+        <div class="form-card">
+            <h1>履歴を編集</h1>
+
+            <p style="color: var(--muted); font-size: 14px;">
+                登録した収支の情報を変更できます。
+            </p>
+
+            <form method="post">
+
+                <div class="field">
+                    <label for="type">種類</label>
+                    <select id="type" name="type" required>
+                        <option value="収入" {% if record.type == '収入' %}selected{% endif %}>収入</option>
+                        <option value="支出" {% if record.type == '支出' %}selected{% endif %}>支出</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="amount">金額（円）</label>
+                    <input id="amount" type="number" name="amount"
+                           min="0" step="1" required
+                           value="{{ record.amount }}">
+                </div>
+
+                <div class="field">
+                    <label for="detail">内容</label>
+                    <input id="detail" type="text" name="detail"
+                           required value="{{ record.detail }}">
+                </div>
+
+                <div class="field">
+                    <label for="date">日付</label>
+                    <input id="date" type="date" name="date"
+                           value="{{ record.date }}">
+                </div>
+
+                <div class="field">
+                    <label for="time">時間</label>
+                    <input id="time" type="time" name="time"
+                           value="{{ record.time }}">
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('home') }}" class="btn btn-outline">
+                        キャンセル
+                    </a>
+                    <button type="submit" class="btn">
+                        変更を保存
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</body>
+</html>

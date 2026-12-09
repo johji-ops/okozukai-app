@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>収支の追加</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+
+        <div class="heading">
+            <a href="{{ url_for('home') }}" class="back-link">← 履歴へ戻る</a>
+        </div>
+
+        <div class="form-card">
+            <h1>収支の追加</h1>
+
+            <p style="color: var(--muted); font-size: 14px;">
+                収入または支出の情報を入力してください。
+            </p>
+
+            <form action="{{ url_for('add') }}" method="post">
+
+                <div class="field">
+                    <label for="type">種類</label>
+                    <select id="type" name="type" required>
+                        <option value="" selected disabled>選択してください</option>
+                        <option value="収入">収入</option>
+                        <option value="支出">支出</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="amount">金額（円）</label>
+                    <input id="amount" name="amount" type="number"
+                           placeholder="例：1000" required>
+                </div>
+
+                <div class="field">
+                    <label for="detail">内容</label>
+                    <input id="detail" name="detail" type="text"
+                           placeholder="例：食費、アルバイト代" required>
+                </div>
+
+                <div class="field">
+                    <label for="date">日付</label>
+                    <input id="date" name="date" type="date">
+                </div>
+
+                <div class="field">
+                    <label for="time">時間</label>
+                    <input id="time" name="time" type="time">
+                </div>
+
+                <p style="color: var(--muted); font-size: 12px;">
+                    日付・時間を省略すると、現在の日時が登録されます。
+                </p>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('home') }}" class="btn btn-outline">
+                        キャンセル
+                    </a>
+                    <button type="submit" class="btn">
+                        追加する
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<title>おこづかい帳（ホーム）</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> 
+<style>
+    
+.btn {
+    display: inline-block;
+    padding: 5px 15px;
+    font-size: 14px;
+    cursor: pointer;
+    background-color: #eee;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-decoration: none;
+    color: black;
+}
+</style>
+</head>
+<body>
+<div class="container">  
+<h1>おこづかい帳</h1>
+
+<h2>収支の入力をしてください</h2>
+<form action="{{ url_for('add') }}" method="post">
+    <div class="field">
+    <label>種類:</label>
+    <select name="type" required>
+        <option value="" selected disabled>選択してください</option>
+        <option value="収入">収入</option>
+        <option value="支出">支出</option>
+    </select>
+    </div>
+
+    <div class="field">
+    <label>金額:</label>
+    <input type="number" name="amount" required>
+    </div>
+
+    <div class="field">
+    <label>内容:</label>
+    <input type="text" name="detail" required>
+    </div>
+
+    <div class="field">
+    <label>日付:</label>
+    <input type="date" name="date">
+    </div>
+
+    <div class="field">
+    <label>時間:</label>
+    <input type="time" name="time">
+    </div>
+
+    <div class="field">
+    <button type="submit" class="btn">追加</button>
+    </div>
+</form>
+
+<hr>
+
+<section>
+    <h2>現在の合計</h2>
+    <ul>
+    <li>収入合計：<strong>{{ "{:,}".format(income_total) }}</strong> 円</li>
+    <li>支出合計：<strong>{{ "{:,}".format(expense_total) }}</strong> 円</li>
+    <li>残高：<strong>{{ "{:,}".format(balance) }}</strong> 円</li>
+    </ul>
+
+    <hr>
+
+    <p><a class="btn" href="{{ url_for('records') }}">履歴を見る</a></p>
+</section>
+</div>
+</body>
+</html>
+
+
+
